@@ -396,7 +396,7 @@ curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/j
     </section>
     <footer class="footer-bar">
       <span>4-layer KISS: Treaty (law) -&gt; Embassy (routing/nonce) -&gt; MCP (JSON-RPC/HTTP) -&gt; Sovereign Node (Ed25519/veto)</span>
-      <span>s2s-protocol.fly.dev · MIT</span>
+      <span>s2s-protocol.fly.dev · <a href="https://github.com/one100milsats/s2s-protocol/blob/main/LICENSE">MIT</a></span>
     </footer>
   </div>
   <script>
