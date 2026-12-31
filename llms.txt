@@ -1,0 +1,25 @@
+# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.5.0)
+
+- [MCP Endpoint](https://s2s-protocol.fly.dev/mcp) (Streamable HTTP, no auth header)
+- [Server Discovery](https://s2s-protocol.fly.dev/server.json)
+- [Health Check](https://s2s-protocol.fly.dev/health)
+- [GitHub Repository](https://github.com/one100milsats/s2s-protocol)
+License: MIT
+Contact: one100milsats+s2s@gmail.com
+
+## Protocol Thesis
+Ed25519 sovereign contact, human veto vs. machine speed (1x vs. 10,000x), permissionless exit, and Bitcoin/Lightning/payment-rail settlement.
+
+## Session Contract (Stateful Streamable HTTP)
+1. POST /mcp with initialize -> capture mcp-session-id response header.
+2. POST /mcp with notifications/initialized + mcp-session-id.
+3. POST /mcp with tools/list or tools/call + mcp-session-id.
+
+## Tools
+- s2s_init(role?: human|agent) -> Ed25519 node identity & public key.
+- s2s_verify(envelope, current_ts?) -> valid:true/ok or valid:false/replay_detected.
+- s2s_lease_settle(peer_id, target_state, scope, max_calls?, expiry_seconds?) -> QUEUED_ASYNC signs s2s.envelope.v1; DELEGATED_BOUNDED/HUMAN_FINAL emit MCP elicitation/create (LeaseApproval).
+
+## Caveats
+- Replay nonce store persists in SQLite via S2S_NONCE_DB (in-memory fallback if unset).
+- Elicitation gating requires a client that supports MCP elicitation/create.

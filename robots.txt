@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /server.json
+Allow: /health
+Sitemap: https://s2s-protocol.fly.dev/llms.txt
