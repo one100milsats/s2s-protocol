@@ -19,9 +19,10 @@ The protocol is the technical layer of the Carbon Silicon Border Treaty. The Tre
 - **Health probe on `GET /health`:** Returns JSON `{"status":"ok"}` for uptime and readiness checks.
 - **Hardened ASGI host handling:** Preserves `MCP_ALLOWED_HOSTS` validation (`421 Invalid Host header` on mismatches) and normalizes `Host` headers to `127.0.0.1:8080` for `/mcp`.
 - **Grok Bot first plugin workflow:** Documents custom MCP connector onboarding, smoke-test verification, and `curl` session checks alongside `stdio` and Streamable HTTP modes.
-- **Server discovery metadata on `GET /server.json`:** Advertises `s2s-protocol` (`1.3.1`), Streamable HTTP transport at `/mcp`, and exposed tools (`s2s_init`, `s2s_verify`, `s2s_lease_settle`).
+- **Server discovery metadata on `GET /server.json`:** Advertises `s2s-protocol` (`1.3.2`), Streamable HTTP transport at `/mcp`, and exposed tools (`s2s_init`, `s2s_verify`, `s2s_lease_settle`).
 - **Automated Fly.io CI/CD (`.github/workflows/fly.yml`):** Pushes to `main` build and deploy to `https://s2s-protocol.fly.dev` using a direct `flyctl` install (`curl -L https://fly.io/install.sh | sh`) and a rotated app-scoped `FLY_API_TOKEN`.
 - **Verified live smoke & elicitation suite:** Confirmed `s2s_init`, `QUEUED_ASYNC` signing, `s2s_verify` replay blocking (`replay_detected`), and `DELEGATED_BOUNDED` MCP `elicitation/create` (`LeaseApproval` form).
+- **Persistent SQLite replay protection (`1.3.2`):** Replay nonces persist in SQLite via `S2S_NONCE_DB` (WAL mode, in-memory fallback if unset) with throttled TTL pruning governed by `S2S_NONCE_TTL_SECONDS` (default `86400`) and `S2S_NONCE_PRUNE_INTERVAL` (default `300`). Mounted on Fly.io volume `s2s_data` at `/data/s2s_nonces.sqlite3`.
 
 ## Quick Start
 

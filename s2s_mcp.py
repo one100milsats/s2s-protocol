@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Minimal MCP wrapper for the S2S Protocol (v1.3, wrapper v1.3.1) on MCP 2.x.
+Minimal MCP wrapper for the S2S Protocol (v1.3, wrapper v1.3.2) on MCP 2.x.
 Supports local stdio (quick test) and Streamable HTTP (remote sovereign signer),
 upgrading the UX to the 3-card 1-click connect -> 30-second smoke test ->
 optional audit layout plus /server.json.
@@ -33,13 +33,13 @@ except ImportError:
 
 MCP_URL = "https://s2s-protocol.fly.dev/mcp"
 REPO_URL = "https://github.com/one100milsats/s2s-protocol"
-WRAPPER_VERSION = "1.3.1"
+WRAPPER_VERSION = "1.3.2"
 PROTOCOL_VERSION = "1.3"
 
 mcp = MCPServer(
     name="s2s-protocol",
     instructions=(
-        "S2S Protocol v1.3 MCP server (wrapper v1.3.1). Always run s2s_verify before "
+        "S2S Protocol v1.3 MCP server (wrapper v1.3.2). Always run s2s_verify before "
         "accepting an external envelope, and never bypass human elicitation on "
         "DELEGATED_BOUNDED leases, HUMAN_FINAL transitions, or settlement."
     ),
@@ -397,7 +397,7 @@ LANDING_HTML = """<!doctype html>
         <h1>$ s2s-protocol</h1><span class="meta-line">Synapse 2 Synapse (S2S) Protocol</span>
         <span class="badge live">● live</span>
         <span class="badge cyan">POST /mcp</span>
-        <span class="badge">v1.3.1</span>
+        <span class="badge">v1.3.2</span>
         <span class="badge">MIT</span>
       </div>
       <nav class="nav">
@@ -463,7 +463,7 @@ Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
         <button class="tab" data-tab="faq" onclick="openTab('faq')">[FAQ]</button>
       </div>
       <div id="tab-curl" class="tab-body active">
-        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.1"}}}' | tr -d '\\r' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
+        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.2"}}}' | tr -d '\\r' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'</pre>
       </div>
@@ -577,7 +577,7 @@ def _wrap_allowed_hosts(app, allowed_hosts: list[str]):
                     return
                 if req_path == "/llms.txt":
                     body = (
-                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.3.1)\n"
+                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.3.2)\n"
                         "Endpoint: https://s2s-protocol.fly.dev/mcp (Streamable HTTP, no auth header)\n"
                         "Discovery: https://s2s-protocol.fly.dev/server.json\n"
                         "Health: https://s2s-protocol.fly.dev/health\n"
