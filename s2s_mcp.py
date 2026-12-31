@@ -138,6 +138,8 @@ class _NonceStore:
     @property
     def backend(self) -> str:
         return "sqlite" if self._conn is not None else "memory"
+from s2s_ledger import SQLiteCorrelationLedger, canonical_payload_hash
+_correlation_ledger = SQLiteCorrelationLedger(os.getenv("S2S_LEDGER_DB", "/data/s2s_ledger.db"))
 _seen_nonces = _NonceStore(os.getenv("S2S_NONCE_DB", ""))
 _local_node = None
 
@@ -209,6 +211,16 @@ async def s2s_lease_settle(
 ) -> dict[str, Any]:
     """Transition an S2S lease with human elicitation on bounded or final states."""
     if target_state in ("DELEGATED_BOUNDED", "HUMAN_FINAL"):
+        client_params = getattr(getattr(ctx, "session", None), "client_params", None)
+        caps = getattr(client_params, "capabilities", None)
+        if caps is not None and getattr(caps, "elicitation", None) is None:
+            return {
+                "status": "elicitation_unsupported",
+                "target_state": target_state,
+                "peer_id": peer_id,
+                "reason": "client_missing_elicitation_capability",
+                "fallback": "QUEUED_ASYNC",
+            }
         elicit_timeout = float(os.getenv("S2S_ELICIT_TIMEOUT", "15"))
         try:
             elicit_result = await asyncio.wait_for(
@@ -258,6 +270,29 @@ async def s2s_lease_settle(
 
     now = int(time.time())
     lease_id = str(uuid.uuid4())
+    payload_hash = canonical_payload_hash({
+        "peer_id": peer_id,
+        "target_state": target_state,
+        "scope": scope,
+        "max_calls": max_calls,
+        "expiry_seconds": expiry_seconds,
+    })
+    _correlation_ledger.register_approval(
+        approval_id=f"lease-{lease_id}",
+        op_id=lease_id,
+        payload_hash=payload_hash,
+    )
+    if target_state == "REVOKED":
+        _correlation_ledger.veto(op_id=lease_id)
+    else:
+        _correlation_ledger.settle_and_execute(
+            op_id=lease_id,
+            approval_id=f"lease-{lease_id}",
+            payload_hash=payload_hash,
+            payment_hash=f"lease:{lease_id}",
+            nonce=f"settle-{now}",
+            executor=lambda: {"lease_id": lease_id, "target_state": target_state},
+        )
     record = {
         "lease_id": lease_id,
         "peer_id": peer_id,
