@@ -14,6 +14,9 @@ import argparse
 import asyncio
 import json
 import os
+import sqlite3
+from pathlib import Path
+import threading
 import time
 import uuid
 from typing import Any, Literal
@@ -42,7 +45,55 @@ mcp = MCPServer(
     ),
 )
 
-_seen_nonces: set[str] = set()
+class _NonceStore:
+    def __init__(self, db_path: str = ""):
+        self.db_path = db_path.strip()
+        self._lock = threading.Lock()
+        self._mem: set[str] = set()
+        self._conn: sqlite3.Connection | None = None
+        if self.db_path:
+            path = Path(self.db_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self._conn = sqlite3.connect(str(path), check_same_thread=False)
+            self._conn.execute("PRAGMA journal_mode=WAL;")
+            self._conn.execute("PRAGMA synchronous=NORMAL;")
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS seen_nonces (
+                    nonce TEXT PRIMARY KEY,
+                    seen_at REAL NOT NULL
+                )
+                """
+            )
+            self._conn.commit()
+
+    def __contains__(self, nonce: object) -> bool:
+        if not isinstance(nonce, str):
+            return False
+        with self._lock:
+            if self._conn is None:
+                return nonce in self._mem
+            row = self._conn.execute(
+                "SELECT 1 FROM seen_nonces WHERE nonce = ? LIMIT 1", (nonce,)
+            ).fetchone()
+            return row is not None
+
+    def add(self, nonce: str) -> None:
+        with self._lock:
+            if self._conn is None:
+                self._mem.add(nonce)
+                return
+            self._conn.execute(
+                "INSERT OR IGNORE INTO seen_nonces (nonce, seen_at) VALUES (?, ?)",
+                (nonce, time.time()),
+            )
+            self._conn.commit()
+
+    @property
+    def backend(self) -> str:
+        return "sqlite" if self._conn is not None else "memory"
+
+_seen_nonces = _NonceStore(os.getenv("S2S_NONCE_DB", ""))
 _local_node = None
 
 
@@ -352,7 +403,7 @@ Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
           4. <span class="k">s2s_lease_settle</span>(DELEGATED_BOUNDED) -&gt; <span class="w">elicitation/create</span>
         </div>
         <div class="caveat">
-          ! runtime: Ed25519 leases &amp; human gates; Fly.io nonce cache is in-memory (resets on restart/suspend); elicitation needs client support.
+          ! runtime: Ed25519 leases &amp; human gates; nonce store uses SQLite when S2S_NONCE_DB is set (in-memory fallback if unset); elicitation needs client support.
         </div>
         <button class="green" style="width:100%;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Copied 30s smoke-test prompt')">Copy 30s smoke-test prompt</button>
       </section>
@@ -501,7 +552,7 @@ def _wrap_allowed_hosts(app, allowed_hosts: list[str]):
                         "- s2s_lease_settle(peer_id, target_state, scope, max_calls?, expiry_seconds?) -> "
                         "QUEUED_ASYNC signs s2s.envelope.v1; DELEGATED_BOUNDED/HUMAN_FINAL emit MCP elicitation/create (LeaseApproval).\n\n"
                         "## Caveats\n"
-                        "- Replay nonce cache is in-memory and resets on Fly machine suspend/restart.\n"
+                        "- Replay nonce store persists in SQLite via S2S_NONCE_DB (in-memory fallback if unset).\n"
                         "- Elicitation gating requires a client that supports MCP elicitation/create.\n"
                     ).encode("utf-8")
                     await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
