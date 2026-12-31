@@ -1,0 +1,22 @@
+# fly.toml app configuration file generated for s2s-protocol on 2026-12-30T22:58:30Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 's2s-protocol'
+primary_region = 'lhr'
+
+[env]
+  PORT = '8080'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '256mb'
+  cpus = 1
