@@ -205,3 +205,128 @@ class CorrelationLedger:
     def record_for(self, op_id: str) -> LedgerRecord:
         with self._lock:
             return self._records[op_id]
+
+
+import sqlite3
+
+
+class SQLiteCorrelationLedger(CorrelationLedger):
+    def __init__(self, db_path: str = "/data/s2s_ledger.db") -> None:
+        super().__init__()
+        self.db_path = db_path
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(db_path, check_same_thread=False)
+        self._conn.execute("PRAGMA journal_mode=WAL;")
+        self._init_schema()
+        self._load()
+
+    def _init_schema(self) -> None:
+        with self._conn:
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ledger_records (
+                    op_id TEXT PRIMARY KEY,
+                    payload_hash TEXT NOT NULL,
+                    approval_id TEXT NOT NULL,
+                    payment_hash TEXT,
+                    epoch INTEGER NOT NULL DEFAULT 0,
+                    state TEXT NOT NULL DEFAULT 'PENDING',
+                    side_effects_count INTEGER NOT NULL DEFAULT 0,
+                    receipt_json TEXT,
+                    reconciliation_json TEXT NOT NULL DEFAULT '[]',
+                    nonces_json TEXT NOT NULL DEFAULT '[]'
+                )
+                """
+            )
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS consumed_approvals (
+                    approval_id TEXT PRIMARY KEY,
+                    op_id TEXT NOT NULL
+                )
+                """
+            )
+
+    def _load(self) -> None:
+        for approval_id, op_id in self._conn.execute("SELECT approval_id, op_id FROM consumed_approvals"):
+            self._consumed_approvals[approval_id] = op_id
+        for row in self._conn.execute(
+            """
+            SELECT op_id, payload_hash, approval_id, payment_hash, epoch, state,
+                   side_effects_count, receipt_json, reconciliation_json, nonces_json
+            FROM ledger_records
+            """
+        ):
+            op_id, payload_hash, approval_id, payment_hash, epoch, state, count, r_json, rec_json, n_json = row
+            self._records[op_id] = LedgerRecord(
+                op_id=op_id,
+                payload_hash=payload_hash,
+                approval_id=approval_id,
+                payment_hash=payment_hash,
+                epoch=epoch,
+                state=state,
+                side_effects_count=count,
+                receipt=json.loads(r_json) if r_json else None,
+                reconciliation_entries=json.loads(rec_json),
+                nonces_seen=json.loads(n_json),
+            )
+
+    def _persist(self, op_id: str) -> None:
+        rec = self._records[op_id]
+        with self._conn:
+            for approval_id, bound_op in self._consumed_approvals.items():
+                if bound_op == op_id:
+                    self._conn.execute(
+                        "INSERT OR IGNORE INTO consumed_approvals(approval_id, op_id) VALUES (?, ?)",
+                        (approval_id, bound_op),
+                    )
+            self._conn.execute(
+                """
+                INSERT INTO ledger_records(
+                    op_id, payload_hash, approval_id, payment_hash, epoch, state,
+                    side_effects_count, receipt_json, reconciliation_json, nonces_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(op_id) DO UPDATE SET
+                    payment_hash=excluded.payment_hash,
+                    epoch=excluded.epoch,
+                    state=excluded.state,
+                    side_effects_count=excluded.side_effects_count,
+                    receipt_json=excluded.receipt_json,
+                    reconciliation_json=excluded.reconciliation_json,
+                    nonces_json=excluded.nonces_json
+                """,
+                (
+                    rec.op_id,
+                    rec.payload_hash,
+                    rec.approval_id,
+                    rec.payment_hash,
+                    rec.epoch,
+                    rec.state,
+                    rec.side_effects_count,
+                    json.dumps(rec.receipt) if rec.receipt is not None else None,
+                    json.dumps(rec.reconciliation_entries),
+                    json.dumps(rec.nonces_seen),
+                ),
+            )
+
+    def register_approval(self, approval_id: str, op_id: str, payload_hash: str) -> LedgerRecord:
+        rec = super().register_approval(approval_id, op_id, payload_hash)
+        with self._lock:
+            self._persist(op_id)
+        return rec
+
+    def settle_and_execute(self, **kwargs):
+        res = super().settle_and_execute(**kwargs)
+        op_id = kwargs["op_id"]
+        with self._lock:
+            if op_id in self._records:
+                self._persist(op_id)
+        return res
+
+    def veto(self, **kwargs):
+        res = super().veto(**kwargs)
+        op_id = kwargs["op_id"]
+        with self._lock:
+            if op_id in self._records:
+                self._persist(op_id)
+        return res
