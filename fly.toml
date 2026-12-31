@@ -7,6 +7,7 @@ app = 's2s-protocol'
 primary_region = 'lhr'
 
 [env]
+  S2S_NONCE_DB = "/data/s2s_nonces.sqlite3"
   PORT = '8080'
 
 [http_service]
@@ -20,3 +21,7 @@ primary_region = 'lhr'
 [[vm]]
   memory = '256mb'
   cpus = 1
+
+[[mounts]]
+  source = "s2s_data"
+  destination = "/data"
