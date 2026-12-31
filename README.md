@@ -149,3 +149,42 @@ Open draft (`v1.3`). Run `python3 s2s_ref.py` or connect to `https://s2s-protoco
 **One Hundred Million Satoshis** · [Substack](https://substack.com/@one100milsats) · `one100milsats@blink.sv`
 
 ```
+
+## FAQ
+
+<details>
+<summary><strong>Security, Usage &amp; MIT Commercial Terms (10 quick answers)</strong></summary>
+
+<br>
+
+**Is S2S encrypted?**
+Transport is encrypted over HTTPS/TLS. The `s2s.envelope.v1` payload is Ed25519-signed and human-readable so you and audit tools can inspect `scope`, `max_calls`, and `target_state` before approving. For private contents over an untrusted relay, encrypt the inner payload (`age` or X25519/ChaCha20) inside the signed envelope.
+
+**What's the difference between S2S and an API key?**
+An API key is a static all-or-nothing secret. S2S replaces it with per-action Ed25519 leases bound to a single-use nonce, explicit call limits (`max_calls`), expiration (`expiry_seconds`), and a portable signed receipt you own.
+
+**Do I have to approve every single agent call?**
+Only high-risk actions. Use `QUEUED_ASYNC` for batch review and `DELEGATED_BOUNDED` to pre-authorize a capped scope and time window so your agent runs autonomously within guardrails.
+
+**What happens if a key leaks or an agent goes rogue?**
+Replay protection rejects reused nonces, while `max_calls` and `expiry_seconds` cap the blast radius automatically. You hold the veto key to halt or revoke high-risk leases before execution.
+
+**How does settlement (Bitcoin/Lightning/fiat) fit in?**
+S2S owns identity, authorization, and veto. Connect any payment rail (Lightning, Stripe, Wave, or free internal ops) as an out-of-band adapter triggered after a lease clears.
+
+**Am I locked into `s2s-protocol.fly.dev`?**
+That URL is a live reference Embassy. S2S is MIT-licensed—self-host `s2s_mcp.py` locally (`stdio` or HTTP) or on your own server with a persistent nonce store (SQLite/Redis) for full independence.
+
+**Which AI clients work with it today?**
+Any MCP-compatible client (Grok custom connectors, Cursor, VS Code) over Streamable HTTP or `stdio`. Interactive approval forms in `DELEGATED_BOUNDED` use MCP elicitation when supported by the client.
+
+**Can I use S2S inside a commercial or closed-source product?**
+Yes. S2S is MIT-licensed—you can integrate, modify, self-host, sublicense, and sell products built on top of it without open-sourcing your proprietary code. Keep the original copyright notice and MIT license text in copies or substantial portions of the software you distribute.
+
+**Are there royalties, seat fees, or revenue shares?**
+S2S carries zero protocol fees, royalties, or usage taxes—the core handshake is free to run on your own infrastructure. You only pay for whatever hosting, settlement rails, or optional advisory support you choose.
+
+**What warranty or liability comes with the free MIT code?**
+Like all MIT software, S2S is provided *"as is"* without warranty or liability from the authors. Handle production hardening, persistent nonce stores, compliance wiring, or SLA-backed integration in your own stack or via Self-Host & Advisory.
+
+</details>
