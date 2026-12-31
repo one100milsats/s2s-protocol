@@ -209,16 +209,38 @@ async def s2s_lease_settle(
 ) -> dict[str, Any]:
     """Transition an S2S lease with human elicitation on bounded or final states."""
     if target_state in ("DELEGATED_BOUNDED", "HUMAN_FINAL"):
-        elicit_result = await ctx.elicit(
-            message=(
-                f"S2S border crossing requested:\n"
-                f"Peer: {peer_id}\n"
-                f"Target state: {target_state}\n"
-                f"Scope: {scope}\n"
-                f"Max calls: {max_calls} | TTL: {expiry_seconds}s"
-            ),
-            schema=LeaseApproval,
-        )
+        elicit_timeout = float(os.getenv("S2S_ELICIT_TIMEOUT", "15"))
+        try:
+            elicit_result = await asyncio.wait_for(
+                ctx.elicit(
+                    message=(
+                        f"S2S border crossing requested:\n"
+                        f"Peer: {peer_id}\n"
+                        f"Target state: {target_state}\n"
+                        f"Scope: {scope}\n"
+                        f"Max calls: {max_calls} | TTL: {expiry_seconds}s"
+                    ),
+                    schema=LeaseApproval,
+                ),
+                timeout=elicit_timeout,
+            )
+        except asyncio.TimeoutError:
+            return {
+                "status": "elicitation_timeout",
+                "target_state": target_state,
+                "peer_id": peer_id,
+                "reason": "no_client_response_within_timeout",
+                "timeout_seconds": elicit_timeout,
+                "fallback": "QUEUED_ASYNC",
+            }
+        except Exception as exc:
+            return {
+                "status": "elicitation_unsupported",
+                "target_state": target_state,
+                "peer_id": peer_id,
+                "reason": f"{type(exc).__name__}: {exc}",
+                "fallback": "QUEUED_ASYNC",
+            }
         data = getattr(elicit_result, "data", None)
         approved = bool(getattr(data, "approved", False))
         if elicit_result.action != "accept" or not approved:
