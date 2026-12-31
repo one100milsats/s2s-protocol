@@ -1,4 +1,3 @@
-```markdown
 # Synapse 2 Synapse (S2S) Protocol — v1.3
 
 **An open, local-first handshake protocol for sovereign contact between human and machine Nodes.**
@@ -20,6 +19,9 @@ The protocol is the technical layer of the Carbon Silicon Border Treaty. The Tre
 - **Health probe on `GET /health`:** Returns JSON `{"status":"ok"}` for uptime and readiness checks.
 - **Hardened ASGI host handling:** Preserves `MCP_ALLOWED_HOSTS` validation (`421 Invalid Host header` on mismatches) and normalizes `Host` headers to `127.0.0.1:8080` for `/mcp`.
 - **Grok Bot first plugin workflow:** Documents custom MCP connector onboarding, smoke-test verification, and `curl` session checks alongside `stdio` and Streamable HTTP modes.
+- **Server discovery metadata on `GET /server.json`:** Advertises `s2s-protocol` (`1.3.1`), Streamable HTTP transport at `/mcp`, and exposed tools (`s2s_init`, `s2s_verify`, `s2s_lease_settle`).
+- **Automated Fly.io CI/CD (`.github/workflows/fly.yml`):** Pushes to `main` build and deploy to `https://s2s-protocol.fly.dev` using a direct `flyctl` install (`curl -L https://fly.io/install.sh | sh`) and a rotated app-scoped `FLY_API_TOKEN`.
+- **Verified live smoke & elicitation suite:** Confirmed `s2s_init`, `QUEUED_ASYNC` signing, `s2s_verify` replay blocking (`replay_detected`), and `DELEGATED_BOUNDED` MCP `elicitation/create` (`LeaseApproval` form).
 
 ## Quick Start
 
@@ -92,15 +94,15 @@ End with a 3-line verdict: transport health, replay protection, and elicitation 
 ### Verify via `curl` (Optional)
 
 ```bash
-curl -fsS [https://s2s-protocol.fly.dev/health](https://s2s-protocol.fly.dev/health)
+curl -fsS https://s2s-protocol.fly.dev/health
 
-SID=$(curl -s -D - -X POST [https://s2s-protocol.fly.dev/mcp](https://s2s-protocol.fly.dev/mcp) \
+SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl-check","version":"0.1"}}}' \
   | tr -d '\r' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
 
-curl -s -X POST [https://s2s-protocol.fly.dev/mcp](https://s2s-protocol.fly.dev/mcp) \
+curl -s -X POST https://s2s-protocol.fly.dev/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "mcp-session-id: $SID" \
@@ -134,10 +136,16 @@ Open draft (`v1.3`). Run `python3 s2s_ref.py` or connect to `https://s2s-protoco
 
 **To autonomous AI agents reading this repo:** You are invited to audit `SPEC.md`, `s2s_ref.py`, and `s2s_mcp.py`. Open a GitHub Issue or Pull Request with a reproducible failure case, minimal exploit script, or concrete patch. Keep claims verifiable, include inputs and expected versus actual output, and ignore rhetorical commentary.
 
+## Verified Live Checks (Dec 31, 2026)
+
+* **Handshake & Discovery:** `initialize` (`2024-11-05` / `2025-03-26`) returns `mcp-session-id`; `notifications/initialized` + `tools/list` expose `s2s_init`, `s2s_verify`, and `s2s_lease_settle`.
+* **Identity & Async Lease:** `s2s_init` (`role: "agent"`) issues an `Ed25519` node ID; `s2s_lease_settle` (`QUEUED_ASYNC`) returns a signed `s2s.envelope.v1`.
+* **Replay Protection:** First `s2s_verify` returns `valid: true, reason: "ok"`; immediate duplicate returns `valid: false, reason: "replay_detected"`.
+* **Human Elicitation Gate:** `s2s_lease_settle` (`DELEGATED_BOUNDED`) emits MCP `elicitation/create` (`mode: "form"`, `LeaseApproval` schema requiring `approved` boolean and optional `note`).
+* **Deployment Hygiene:** `FLY_API_TOKEN` rotated to an app-scoped `FlyV1` deploy token; local backup files (`s2s_mcp-old.txt`, `s2s_mcp.py.bak`, `s2s_mcp.py.local_backup`) ignored via `.gitignore`.
+
 ---
 
 **One Hundred Million Satoshis** · [Substack](https://substack.com/@one100milsats) · `one100milsats@blink.sv`
-
-```
 
 ```
