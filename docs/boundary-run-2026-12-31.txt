@@ -1,0 +1,16 @@
+Targeting: https://s2s-protocol.fly.dev/mcp
+
+[1/4] Thundering-herd replay race (20 concurrent s2s_verify calls)...
+  Results -> valid: 1 | replay_detected: 19
+  PASS: Strictly 1 accepted, 19 blocked as replay_detected.
+
+[2/4] Parameter tampering check...
+  Tampered response: {'valid': False, 'reason': 'bad_signature', 'checked_at': 1798740815}
+
+[3/4] Non-elicitation client (empty capabilities) on DELEGATED_BOUNDED...
+  Response: {}
+
+[4/4] Outcome correlation & lost-response retry check (local harness)...
+  PASS: Correlated receipt + idempotent retry kept side_effects_count=1.
+
+Done in 306.16s
