@@ -189,3 +189,37 @@ S2S carries zero protocol fees, royalties, or usage taxes—the core handshake i
 Like all MIT software, S2S is provided *"as is"* without warranty or liability from the authors. Handle production hardening, persistent nonce stores, compliance wiring, or SLA-backed integration in your own stack or via Self-Host & Advisory.
 
 </details>
+
+
+## Downstream Adapters (v1.4.0)
+
+Core `s2s_mcp.py` stays focused on `s2s_init`, `s2s_verify`, and `s2s_lease_settle`. Side effects live in zero-dependency companion scripts:
+
+- **`s2s_queue_github.py` (Human veto / `QUEUED_ASYNC`):** Routes a signed S2S envelope JSON to a Github Issue for async human finality.
+  ```bash
+  export GITHUB_TOKEN=<fine-grained-pat-with-issues-write>
+  export GITHUB_REPo=one100milsats/s2s-protocol
+  cat envelope.json | python3 s2s_queue_github.py
+  ```
+- **`s2s_settle_ln.py` (Post-lease Lightning settlement):** Verifies `SHA-256(preimage) == payment_hash` strictly after `s2s_lease_settle` clears signature and nonce checks (`exit 0` = `settled`, `exit 2` = `invalid_preimage`).
+  ```bash
+  cat envelope.json | python3 s2s_settle_ln.py
+  python3 s2s_settle_ln.py --hash <64-hex> --preimage <64-hex>
+  ```
+
+
+## Downstream Adapters (v1.4.0)
+
+Core `s2s_mcp.py` stays focused on `s2s_init`, `s2s_verify`, and `s2s_lease_settle`. Side effects live in zero-dependency companion scripts:
+
+- **`s2s_queue_github.py` (Human veto / `QUEUED_ASYNC`):** Routes a signed S2S envelope JSON to a Github Issue for async human finality.
+  ```bash
+  export GITHUB_TOKEN=<fine-grained-pat-with-issues-write>
+  export GITHUB_REPo=one100milsats/s2s-protocol
+  cat envelope.json | python3 s2s_queue_github.py
+  ```
+- **`s2s_settle_ln.py` (Post-lease Lightning settlement):** Verifies `SHA-256(preimage) == payment_hash` strictly after `s2s_lease_settle` clears signature and nonce checks (`exit 0` = `settled`, `exit 2` = `invalid_preimage`).
+  ```bash
+  cat envelope.json | python3 s2s_settle_ln.py
+  python3 s2s_settle_ln.py --hash <64-hex> --preimage <64-hex>
+  ```
