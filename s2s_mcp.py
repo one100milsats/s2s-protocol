@@ -180,185 +180,235 @@ LANDING_HTML = """<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Synapse 2 Synapse (S2S) Protocol — Sovereign MCP Embassy</title>
+  <title>s2s-protocol // Sovereign MCP Embassy</title>
   <style>
     :root {
-      --bg: #f6f3ec;
-      --card: #fbf9f5;
-      --ink: #181715;
-      --muted: #5a564f;
-      --line: #ded8cc;
-      --accent: #6d4aff;
-      --accent-ink: #ffffff;
-      --chip: #efeae0;
-      --ok: #1b6e3a;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --serif: Georgia, "Times New Roman", serif;
+      --bg: #0b1320;
+      --panel: #101b2e;
+      --panel-2: #0d1626;
+      --line: #1f3352;
+      --ink: #d8e2ee;
+      --muted: #8aa0bd;
+      --cyan: #4cc9f0;
+      --green: #3ddc84;
+      --amber: #f5b041;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--serif);
-      line-height: 1.5;
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.4;
     }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-    h1 { font-family: var(--mono); font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
-    h2 { font-family: var(--mono); font-size: 17px; margin: 0 0 8px; }
-    h3 { font-family: var(--mono); font-size: 14px; margin: 16px 0 6px; }
-    .lead { margin: 0 0 12px; color: var(--ink); font-size: 16px; }
-    .meta, .tools {
-      display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
-      font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 10px;
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .deck {
+      max-width: 1120px; margin: 0 auto; padding: 14px 16px 20px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .status-ok { color: var(--ok); font-weight: 700; }
-    code, .nowrap {
-      font-family: var(--mono); background: var(--chip); padding: 2px 6px;
-      border-radius: 5px; font-size: 12.5px;
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px 14px; padding: 10px 14px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
     }
-    .nowrap { white-space: nowrap; }
-    hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 22px; }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 20px; margin-bottom: 18px;
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .brand h1 { font-size: 14px; margin: 0; color: #f0f6fc; font-weight: 700; letter-spacing: 0.01em; }
+    .badge {
+      padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px;
+      font-size: 11px; color: var(--muted); background: var(--panel-2); white-space: nowrap;
     }
-    .caveat {
-      background: #f3efe6; border-left: 3px solid var(--accent);
-      padding: 10px 14px; border-radius: 6px; font-size: 13.5px; color: var(--muted);
-      margin-bottom: 18px;
+    .badge.live { color: var(--green); border-color: rgba(61, 220, 132, 0.35); }
+    .badge.cyan { color: var(--cyan); border-color: rgba(76, 201, 240, 0.35); }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; }
+    .thesis {
+      font-size: 12px; color: var(--muted); padding: 0 2px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
     }
-    .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-    .row.two > * { flex: 1 1 240px; }
+    .thesis strong { color: var(--ink); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pane-title {
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--cyan); display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line); padding-bottom: 6px;
+    }
+    .url-row { display: flex; gap: 6px; }
     input.url {
-      flex: 1 1 320px; font-family: var(--mono); font-size: 13.5px;
-      padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+      flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px;
+      background: var(--panel-2); color: #f0f6fc;
+      border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px;
     }
-    button, .btn {
-      font-family: var(--mono); font-size: 13.5px; font-weight: 600;
-      padding: 11px 14px; border-radius: 8px; cursor: pointer; text-align: center;
-      text-decoration: none; border: 1px solid var(--accent);
+    button {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      padding: 6px 10px; border-radius: 4px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+      white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-secondary { background: #fff; color: var(--accent); }
-    .btn-ghost { background: #f4f1fa; color: var(--accent); border-color: #c8bbfc; width: 100%; }
+    button:hover { border-color: var(--cyan); color: #fff; }
+    button.primary { background: rgba(76, 201, 240, 0.14); border-color: var(--cyan); color: var(--cyan); }
+    button.primary:hover { background: var(--cyan); color: #0b1320; }
+    button.green { background: rgba(61, 220, 132, 0.12); border-color: var(--green); color: var(--green); }
+    button.green:hover { background: var(--green); color: #0b1320; }
+    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .caveat {
+      font-size: 11.5px; color: var(--amber);
+      background: rgba(245, 176, 65, 0.08);
+      border: 1px solid rgba(245, 176, 65, 0.3);
+      border-radius: 4px; padding: 6px 8px;
+    }
+    .flow {
+      font-size: 11.5px; color: var(--ink); background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px;
+      line-height: 1.55;
+    }
+    .flow span.k { color: var(--cyan); }
+    .flow span.w { color: var(--amber); white-space: nowrap; }
+    .flow span.g { color: var(--green); }
+    .drawer { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+    .tab {
+      border: 0; border-right: 1px solid var(--line); border-radius: 0;
+      padding: 7px 12px; font-size: 11.5px; color: var(--muted); background: transparent;
+    }
+    .tab.active { color: var(--cyan); background: var(--panel); }
+    .tab-body { padding: 10px 14px; display: none; font-size: 12px; }
+    .tab-body.active { display: block; }
     pre {
-      background: #171614; color: #f4f1ea; padding: 12px 14px; border-radius: 8px;
-      overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.45; margin: 8px 0;
+      margin: 0; padding: 9px 10px; background: #070d16; color: #dbe7f5;
+      border: 1px solid var(--line); border-radius: 4px;
+      white-space: pre-wrap; word-break: break-word; font-size: 11.5px; line-height: 1.45;
     }
-    details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fff; margin: 10px 0; }
-    summary { font-family: var(--mono); font-size: 13px; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
-    th { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .footer { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-family: var(--mono); font-size: 13px; margin-top: 24px; }
-    .pill-dark { background: #4a4843; color: #fff; padding: 5px 12px; border-radius: 999px; }
-    .toast { font-family: var(--mono); font-size: 12px; color: var(--ok); min-height: 18px; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { border-top: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--cyan); border-top: 0; font-weight: 600; }
+    .meta-line { font-size: 11px; color: var(--muted); }
+    .toast { color: var(--green); font-size: 11.5px; min-height: 16px; }
+    .footer-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 11px; color: var(--muted); padding: 0 2px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Synapse 2 Synapse (S2S) Protocol — Embassy</h1>
-    <p class="lead">
-      Ed25519 sovereign contact balancing <strong>1x human veto</strong> against <strong>10,000x machine speed</strong>,
-      permissionless exit, and Bitcoin / Lightning / payment-rail settlement.
-    </p>
-    <div class="meta">
-      <span>Status: <span class="status-ok">live</span></span>
-      <span>Endpoint: <code>POST /mcp</code></span>
-      <span>Version: <code>v1.3.1</code></span>
-      <span>License: <code>MIT</code></span>
-    </div>
-    <div class="tools">
-      <span>Tools:</span>
-      <span class="nowrap">s2s_init</span>
-      <span class="nowrap">s2s_verify</span>
-      <span class="nowrap">s2s_lease_settle</span>
-    </div>
-    <hr />
-
-    <div class="caveat">
-      <strong>Runtime caveats:</strong> Replay nonce tracking is currently in-memory on Fly.io (resets on machine suspend/restart).
-      <code>DELEGATED_BOUNDED</code> elicitation requires an MCP client supporting <code>elicitation/create</code>.
-    </div>
-
-    <div class="card">
-      <h2>1. Connect in 1 click (Grok first)</h2>
-      <div class="row">
-        <input id="mcp-url" class="url" readonly value="https://s2s-protocol.fly.dev/mcp" />
-        <button class="btn-primary" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'MCP URL copied')">Copy MCP URL</button>
+  <div class="deck">
+    <header class="topbar">
+      <div class="brand">
+        <h1>$ s2s-protocol</h1>
+        <span class="badge live">● live</span>
+        <span class="badge cyan">POST /mcp</span>
+        <span class="badge">v1.3.1</span>
+        <span class="badge">MIT</span>
       </div>
-      <div class="row two">
-        <button class="btn-secondary" onclick="copyText('Name: s2s-protocol
+      <nav class="nav">
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/server.json">server.json</a>
+        <a href="/health">health</a>
+        <a href="/robots.txt">robots.txt</a>
+        <a href="https://github.com/one100milsats/s2s-protocol/blob/main/README.md">README</a>
+        <a href="https://github.com/one100milsats/s2s-protocol">GitHub</a>
+      </nav>
+    </header>
+    <div class="thesis">
+      <span><strong>Ed25519 sovereign contact</strong> — 1x human veto vs. 10,000x machine speed, permissionless exit, Bitcoin/Lightning settlement.</span>
+      <span class="meta-line">tools: <code>s2s_init</code> · <code>s2s_verify</code> · <code>s2s_lease_settle</code></span>
+    </div>
+    <div class="grid">
+      <section class="pane">
+        <div class="pane-title">
+          <span>01 // Connect (Grok first)</span>
+          <span class="meta-line">Streamable HTTP · no auth header</span>
+        </div>
+        <div class="url-row">
+          <input id="mcp-url" class="url" readonly value="https://s2s-protocol.fly.dev/mcp" />
+          <button class="primary" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Copy MCP URL</button>
+        </div>
+        <div class="btn-row">
+          <button onclick="copyText('Name: s2s-protocol
 URL: https://s2s-protocol.fly.dev/mcp
-Headers: (blank)', 'Grok MCP config copied')">Copy Grok Connector</button>
-        <button class="btn-secondary" onclick="copyText('curl -fsS https://s2s-protocol.fly.dev/health', 'HTTP health check copied')">Copy HTTP /curl Check</button>
-      </div>
-      <div class="row two">
-        <button class="btn-ghost" onclick="copyText('cursor://anysphere.cursor-deeplink/mcp/install?name=s2s-protocol&url=https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp', 'Cursor deeplink copied')">Add to Cursor</button>
-        <button class="btn-ghost" onclick="copyText('vscode:mcp/install?%7B%22name%22%3A%22s2s-protocol%22%2C%22url%22%3A%22https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp%22%7D', 'VS Code URI copied')">Add to VS Code</button>
-      </div>
-      <p class="meta" style="margin:6px 0 0;">Grok (Connect Apps -&gt; Add MCP Server, blank headers), Cursor, VS Code, and Streamable HTTP clients.</p>
-      <div id="toast" class="toast"></div>
+Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
+          <button onclick="copyText('curl -fsS https://s2s-protocol.fly.dev/health', 'Copied /health curl command')">Copy /health Check</button>
+        </div>
+        <div class="btn-row-3">
+          <button onclick="copyText('cursor://anysphere.cursor-deeplink/mcp/install?name=s2s-protocol&url=https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp', 'Copied Cursor deeplink')">Cursor URI</button>
+          <button onclick="copyText('vscode:mcp/install?%7B%22name%22%3A%22s2s-protocol%22%2C%22url%22%3A%22https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp%22%7D', 'Copied VS Code URI')">VS Code URI</button>
+          <button onclick="copyTab('curl')">Handshake cURL</button>
+        </div>
+        <div class="meta-line">Grok: Connect Apps -&gt; Add MCP Server -&gt; paste URL, leave headers blank.</div>
+      </section>
+      <section class="pane">
+        <div class="pane-title">
+          <span>02 // Contract &amp; 30s Smoke Test</span>
+          <span id="toast" class="toast"></span>
+        </div>
+        <div class="flow">
+          1. <span class="k">s2s_init</span>(role="agent") -&gt; Ed25519 node ID<br />
+          2. <span class="k">s2s_lease_settle</span>(QUEUED_ASYNC) -&gt; signed <span class="g">s2s.envelope.v1</span><br />
+          3. <span class="k">s2s_verify</span>(envelope) x2 -&gt; 1st <span class="g">ok</span>, 2nd <span class="w">replay_detected</span><br />
+          4. <span class="k">s2s_lease_settle</span>(DELEGATED_BOUNDED) -&gt; <span class="w">elicitation/create</span>
+        </div>
+        <div class="caveat">
+          ! caveat: nonce cache is in-memory on Fly.io (resets on restart/suspend). Elicitation requires client support for <code>elicitation/create</code>.
+        </div>
+        <button class="green" style="width:100%;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Copied 30s smoke-test prompt')">Copy 30s smoke-test prompt</button>
+      </section>
     </div>
-
-    <div class="card">
-      <h2>2. Contract &amp; 30-second smoke test</h2>
-      <p class="lead" style="font-size:14.5px;">
-        Flow: <code>s2s_init</code> -&gt; <code>s2s_lease_settle(QUEUED_ASYNC)</code> -&gt; <code>s2s_verify</code> (x2, expect <span class="nowrap">replay_detected</span>) -&gt; <code>s2s_lease_settle(DELEGATED_BOUNDED)</code>.
-      </p>
-      <details open>
-        <summary>Stateful Streamable HTTP handshake (initialize -&gt; initialized -&gt; tools/list)</summary>
-        <pre>SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp \
-  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.1"}}}' \
-  | tr -d '' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
+    <section class="drawer">
+      <div class="tabs">
+        <button class="tab active" data-tab="curl" onclick="openTab('curl')">[Handshake cURL]</button>
+        <button class="tab" data-tab="elicit" onclick="openTab('elicit')">[LeaseApproval JSON]</button>
+        <button class="tab" data-tab="errors" onclick="openTab('errors')">[Failure Modes]</button>
+        <button class="tab" data-tab="host" onclick="openTab('host')">[Self-Host &amp; Advisory]</button>
+      </div>
+      <div id="tab-curl" class="tab-body active">
+        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.1"}}}' | tr -d '' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'</pre>
-      </details>
-      <details>
-        <summary>elicitation/create (LeaseApproval) payload shape</summary>
+      </div>
+      <div id="tab-elicit" class="tab-body">
         <pre>{"jsonrpc":"2.0","id":1,"method":"elicitation/create","params":{"mode":"form","message":"S2S border crossing requested...","requestedSchema":{"type":"object","title":"LeaseApproval","required":["approved"],"properties":{"approved":{"type":"boolean"},"note":{"type":"string"}}}}}</pre>
-      </details>
-      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Smoke prompt copied')">Copy smoke-test prompt</button>
-    </div>
-
-    <div class="card">
-      <h2>3. KISS architecture, failure modes &amp; integration</h2>
-      <p class="lead" style="font-size:14px;">
-        <strong>4 layers:</strong> Treaty (law) -&gt; Embassy (routing + host/nonce guard) -&gt; MCP Tools (JSON-RPC/HTTP) -&gt; Sovereign Node (Ed25519 keys &amp; human veto).
-      </p>
-      <table>
-        <thead><tr><th>Signal / Mode</th><th>Meaning</th><th>Agent / Dev Action</th></tr></thead>
-        <tbody>
-          <tr><td><code>replay_detected</code></td><td>Nonce already consumed in current window</td><td>Reject duplicate; mint fresh envelope/nonce</td></tr>
-          <tr><td><code>elicitation/create</code></td><td>Bounded or final lease requires human gate</td><td>Surface <code>LeaseApproval</code> card; do not bypass</td></tr>
-          <tr><td><code>421 Invalid Host</code></td><td><code>Host</code> not in <code>MCP_ALLOWED_HOSTS</code></td><td>Set <code>MCP_ALLOWED_HOSTS</code> on self-hosted node</td></tr>
-        </tbody>
-      </table>
-      <h3>Self-host &amp; advisory</h3>
-      <p class="lead" style="font-size:13.5px;">
-        Run <code>python3 s2s_mcp.py --http --host 0.0.0.0 --port 8080</code> with <code>MCP_ALLOWED_HOSTS</code>.
-        For architecture reviews, payment-rail integration, or advisory: <code>one100milsats+s2s@gmail.com</code>.
-      </p>
-    </div>
-
-    <div class="footer">
-      <a href="https://github.com/one100milsats/s2s-protocol/blob/main/README.md">README.md</a>
-      <a href="https://github.com/one100milsats/s2s-protocol">GitHub Repo</a>
-      <a href="/health">Health JSON</a>
-      <a href="/server.json">server.json</a>
-      <a href="/llms.txt">llms.txt</a>
-      <a href="/robots.txt">robots.txt</a>
-      <span class="pill-dark">s2s-protocol.fly.dev</span>
-    </div>
+      </div>
+      <div id="tab-errors" class="tab-body">
+        <table>
+          <thead><tr><th>Signal</th><th>Meaning</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><span style="color:var(--amber);">replay_detected</span></td><td>Nonce already consumed in current window</td><td>Reject duplicate; mint fresh envelope/nonce</td></tr>
+            <tr><td><span style="color:var(--amber);">elicitation/create</span></td><td>Bounded or final lease requires human gate</td><td>Surface <code>LeaseApproval</code> card; never bypass</td></tr>
+            <tr><td><span style="color:var(--amber);">421 Invalid Host</span></td><td><code>Host</code> header not in <code>MCP_ALLOWED_HOSTS</code></td><td>Set <code>MCP_ALLOWED_HOSTS</code> on self-hosted node</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="tab-host" class="tab-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+          <span>Run: <code>python3 s2s_mcp.py --http --host 0.0.0.0 --port 8080</code> (env: <code>MCP_ALLOWED_HOSTS</code>)</span>
+          <span>Advisory / integration: <a href="mailto:one100milsats+s2s@gmail.com">one100milsats+s2s@gmail.com</a></span>
+        </div>
+      </div>
+    </section>
+    <footer class="footer-bar">
+      <span>4-layer KISS: Treaty (law) -&gt; Embassy (routing/nonce) -&gt; MCP (JSON-RPC/HTTP) -&gt; Sovereign Node (Ed25519/veto)</span>
+      <span>s2s-protocol.fly.dev · MIT</span>
+    </footer>
   </div>
   <script>
     function copyText(val, msg) {
       navigator.clipboard.writeText(val).then(() => {
         const t = document.getElementById('toast');
-        if (t) t.textContent = msg;
+        if (t) t.textContent = '✓ ' + msg;
       }).catch(() => {});
+    }
+    function openTab(id) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.tab-body').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+    }
+    function copyTab(id) {
+      openTab(id);
+      const el = document.getElementById('curl-code');
+      if (el) copyText(el.innerText, 'Copied Handshake cURL');
     }
   </script>
 </body>
