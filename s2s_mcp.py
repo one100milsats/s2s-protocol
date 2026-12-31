@@ -314,8 +314,8 @@ LANDING_HTML = """<!doctype html>
       </nav>
     </header>
     <div class="thesis">
-      <span><strong>Ed25519 sovereign contact</strong> — 1x human veto vs. 10,000x machine speed, permissionless exit, Bitcoin/Lightning settlement.</span>
-      <span class="meta-line">tools: <code>s2s_init</code> · <code>s2s_verify</code> · <code>s2s_lease_settle</code></span>
+      <span><strong>Bidirectional human &harr; AI protocol</strong> — signed, replay-guarded back-and-forth with human veto before high-risk action.</span>
+      <span class="meta-line">Ed25519 leases · <code>s2s_init</code> · <code>s2s_verify</code> · <code>s2s_lease_settle</code></span>
     </div>
     <div class="grid">
       <section class="pane">
@@ -352,7 +352,7 @@ Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
           4. <span class="k">s2s_lease_settle</span>(DELEGATED_BOUNDED) -&gt; <span class="w">elicitation/create</span>
         </div>
         <div class="caveat">
-          ! caveat: nonce cache is in-memory on Fly.io (resets on restart/suspend). Elicitation requires client support for <code>elicitation/create</code>.
+          ! runtime: Ed25519 leases &amp; human gates; Fly.io nonce cache is in-memory (resets on restart/suspend); elicitation needs client support.
         </div>
         <button class="green" style="width:100%;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Copied 30s smoke-test prompt')">Copy 30s smoke-test prompt</button>
       </section>
