@@ -196,3 +196,90 @@ if __name__ == "__main__":
     test_3_non_elicitation_client()
     test_4_outcome_correlation()
     print(f"\nDone in {time.time() - t0:.2f}s")
+
+
+def _run_l402_nwc_boundary_checks() -> None:
+    from s2s_ledger import CorrelationLedger, canonical_payload_hash
+
+    payload_x = {"action": "release_lease", "amount_sats": 1000}
+    payload_y = {"action": "release_lease", "amount_sats": 9000}
+    hash_x = canonical_payload_hash(payload_x)
+    hash_y = canonical_payload_hash(payload_y)
+
+    # [5/7] Scenario 1: Dropped response + fresh nonce_2 retry
+    ledger_1 = CorrelationLedger()
+    ledger_1.register_approval("appr-1", "op_id_1", hash_x)
+    first = ledger_1.settle_and_execute(
+        op_id="op_id_1",
+        approval_id="appr-1",
+        payload_hash=hash_x,
+        payment_hash="payment_hash_A",
+        nonce="nonce_1",
+        executor=lambda: {"tx": "settled-1"},
+    )
+    retry = ledger_1.settle_and_execute(
+        op_id="op_id_1",
+        approval_id="appr-1",
+        payload_hash=hash_x,
+        payment_hash="payment_hash_A",
+        nonce="nonce_2",
+        executor=lambda: {"tx": "should-not-run"},
+    )
+    conflict = ledger_1.settle_and_execute(
+        op_id="op_id_1",
+        approval_id="appr-1",
+        payload_hash=hash_x,
+        payment_hash="payment_hash_B",
+        nonce="nonce_3",
+        executor=lambda: {"tx": "should-not-run"},
+    )
+    assert first["status"] == "completed" and retry["status"] == "idempotent_replay"
+    assert ledger_1.record_for("op_id_1").side_effects_count == 1
+    assert conflict["status"] == "already_settled_conflict"
+    print("[5/7] Scenario 1 (dropped response + nonce_2 retry): PASS")
+
+    # [6/7] Scenario 2: Veto vs settlement CAS race
+    ledger_2 = CorrelationLedger()
+    ledger_2.register_approval("appr-2", "op_id_2", hash_x)
+    veto_res = ledger_2.veto(op_id="op_id_2", payment_hash="payment_hash_A")
+    late_settle = ledger_2.settle_and_execute(
+        op_id="op_id_2",
+        approval_id="appr-2",
+        payload_hash=hash_x,
+        payment_hash="payment_hash_A",
+        nonce="nonce_2",
+        executor=lambda: {"tx": "should-not-run"},
+    )
+    rec_2 = ledger_2.record_for("op_id_2")
+    assert veto_res["status"] == "vetoed_after_settlement"
+    assert late_settle["status"] == "vetoed_after_settlement"
+    assert rec_2.side_effects_count == 0
+    assert len(rec_2.reconciliation_entries) == 1
+    print("[6/7] Scenario 2 (veto vs settlement CAS race): PASS")
+
+    # [7/7] Scenario 3: Approval reuse on mutated payload / op_id
+    ledger_3 = CorrelationLedger()
+    ledger_3.register_approval("appr-3", "op_id_3", hash_x)
+    bad_payload = ledger_3.settle_and_execute(
+        op_id="op_id_3",
+        approval_id="appr-3",
+        payload_hash=hash_y,
+        payment_hash="payment_hash_A",
+        nonce="nonce_2",
+        executor=lambda: {"tx": "should-not-run"},
+    )
+    ok_bind, bad_op_reason = ledger_3.verify_binding(
+        op_id="op_id_other",
+        approval_id="appr-3",
+        payload_hash=hash_x,
+        payment_hash="payment_hash_A",
+        nonce="nonce_3",
+    )
+    assert bad_payload["reason"] == "approval_payload_mismatch"
+    assert not ok_bind and bad_op_reason == "approval_op_mismatch"
+    assert ledger_3.record_for("op_id_3").side_effects_count == 0
+    print("[7/7] Scenario 3 (tuple-binding reuse rejection): PASS")
+
+
+if __name__ == "__main__" and os.getenv("S2S_SKIP_LEDGER_TESTS") != "1":
+    _run_l402_nwc_boundary_checks()

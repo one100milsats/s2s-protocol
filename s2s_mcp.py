@@ -33,8 +33,8 @@ except ImportError:
 
 MCP_URL = "https://s2s-protocol.fly.dev/mcp"
 REPO_URL = "https://github.com/one100milsats/s2s-protocol"
-WRAPPER_VERSION = "1.4.0"
-PROTOCOL_VERSION = "1.3"
+WRAPPER_VERSION = "1.4.1"
+PROTOCOL_VERSION = "1.3.2"
 
 mcp = MCPServer(
     name="s2s-protocol",
