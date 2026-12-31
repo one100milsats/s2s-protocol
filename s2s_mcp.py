@@ -374,7 +374,7 @@ LANDING_HTML = """<!doctype html>
     .tab.active { color: var(--cyan); background: var(--panel); }
     .tab-body { padding: 10px 14px; display: none; font-size: 12px; }
     .tab-body.active { display: block; }
-    #tab-faq.active { column-count: 2; column-gap: 36px; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 14px; line-height: 1.65; padding: 16px 20px; }
+    #tab-faq.active { column-count: 2; column-gap: 36px; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: lining-nums tabular-nums; font-size: 14px; line-height: 1.65; padding: 16px 20px; }
     #tab-faq p { break-inside: avoid; margin: 0 0 18px; color: #c9d1d9; }
     #tab-faq strong { display: block; font-family: system-ui, -apple-system, sans-serif; color: #f0f6fc; margin-bottom: 5px; font-size: 13px; letter-spacing: 0.01em; }
     #tab-faq code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: rgba(110,118,129,0.22); padding: 1px 5px; border-radius: 4px; color: #e6edf3; }
@@ -402,7 +402,7 @@ LANDING_HTML = """<!doctype html>
       /* Global prose (Claude-like serif) & softer baby-blue palette */
     :root { --baby-blue: #8bb4d8; --prose-ink: #c9d1d9; }
     .meta-line, .hero p, #tab-about, #tab-host, #tab-faq strong, .tab {
-      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: lining-nums tabular-nums;
     }
     .tab { color: var(--baby-blue); opacity: 0.78; }
     .tab.active { color: #a9c7e4; border-bottom-color: var(--baby-blue); opacity: 1; }
@@ -411,9 +411,9 @@ LANDING_HTML = """<!doctype html>
     #tab-curl.active, #tab-elicit.active { padding: 20px 28px; }
     #tab-curl pre, #tab-elicit pre { margin: 0 auto; max-width: 96%; padding: 14px 18px; border-radius: 6px; background: rgba(13, 17, 23, 0.55); }
     #tab-faq strong { color: var(--baby-blue); font-size: 14px; font-weight: 600; }
-      /* Unilateral Georgia across UI & prose (monospace reserved strictly for code/pre) */
+      /* Option A: clean sans-serif across UI & prose (monospace reserved for code/pre) */
     body, .meta-line, .hero p, #tab-about, #tab-host, #tab-faq, #tab-faq strong, .tab, button {
-      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif !important;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; font-variant-numeric: lining-nums tabular-nums;
     }
     pre, code, #curl-code, #tab-elicit pre, #tab-faq code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
