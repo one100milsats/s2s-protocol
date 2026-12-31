@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Minimal MCP wrapper for the S2S Protocol (v1.3, wrapper v1.3.2) on MCP 2.x.
+Minimal MCP wrapper for the S2S Protocol (v1.3, wrapper v1.4.0) on MCP 2.x.
 Supports local stdio (quick test) and Streamable HTTP (remote sovereign signer),
 upgrading the UX to the 3-card 1-click connect -> 30-second smoke test ->
 optional audit layout plus /server.json.
@@ -33,13 +33,13 @@ except ImportError:
 
 MCP_URL = "https://s2s-protocol.fly.dev/mcp"
 REPO_URL = "https://github.com/one100milsats/s2s-protocol"
-WRAPPER_VERSION = "1.3.2"
+WRAPPER_VERSION = "1.4.0"
 PROTOCOL_VERSION = "1.3"
 
 mcp = MCPServer(
     name="s2s-protocol",
     instructions=(
-        "S2S Protocol v1.3 MCP server (wrapper v1.3.2). Always run s2s_verify before "
+        "S2S Protocol v1.3 MCP server (wrapper v1.4.0). Always run s2s_verify before "
         "accepting an external envelope, and never bypass human elicitation on "
         "DELEGATED_BOUNDED leases, HUMAN_FINAL transitions, or settlement."
     ),
@@ -374,6 +374,17 @@ LANDING_HTML = """<!doctype html>
     .tab.active { color: var(--cyan); background: var(--panel); }
     .tab-body { padding: 10px 14px; display: none; font-size: 12px; }
     .tab-body.active { display: block; }
+    #tab-faq.active { column-count: 2; column-gap: 36px; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 14px; line-height: 1.65; padding: 16px 20px; }
+    #tab-faq p { break-inside: avoid; margin: 0 0 18px; color: #c9d1d9; }
+    #tab-faq strong { display: block; font-family: system-ui, -apple-system, sans-serif; color: #f0f6fc; margin-bottom: 5px; font-size: 13px; letter-spacing: 0.01em; }
+    #tab-faq code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: rgba(110,118,129,0.22); padding: 1px 5px; border-radius: 4px; color: #e6edf3; }
+    #curl-code, #tab-elicit pre { line-height: 1.55; }
+    #tab-about p, #tab-host p { max-width: 68ch; line-height: 1.55; }
+    @media (max-width: 760px) { #tab-faq.active { column-count: 1; } }
+    .sh-cmd { color: #79c0ff; }
+    .sh-flag { color: #f778ba; }
+    .sh-str { color: #7ee787; }
+    .sh-var { color: #e6edf3; font-weight: 600; }
     pre {
       margin: 0; padding: 9px 10px; background: #070d16; color: #dbe7f5;
       border: 1px solid var(--line); border-radius: 4px;
@@ -388,16 +399,48 @@ LANDING_HTML = """<!doctype html>
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 8px; font-size: 11px; color: var(--muted); padding: 0 2px;
     }
+      /* Global prose (Claude-like serif) & softer baby-blue palette */
+    :root { --baby-blue: #8bb4d8; --prose-ink: #c9d1d9; }
+    .meta-line, .hero p, #tab-about, #tab-host, #tab-faq strong, .tab {
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    }
+    .tab { color: var(--baby-blue); opacity: 0.78; }
+    .tab.active { color: #a9c7e4; border-bottom-color: var(--baby-blue); opacity: 1; }
+    .sh-cmd { color: var(--baby-blue); }
+    #tab-about, #tab-host { font-size: 14px; line-height: 1.65; color: var(--prose-ink); }
+    #tab-curl.active, #tab-elicit.active { padding: 20px 28px; }
+    #tab-curl pre, #tab-elicit pre { margin: 0 auto; max-width: 96%; padding: 14px 18px; border-radius: 6px; background: rgba(13, 17, 23, 0.55); }
+    #tab-faq strong { color: var(--baby-blue); font-size: 14px; font-weight: 600; }
+      /* Unilateral Georgia across UI & prose (monospace reserved strictly for code/pre) */
+    body, .meta-line, .hero p, #tab-about, #tab-host, #tab-faq, #tab-faq strong, .tab, button {
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif !important;
+    }
+    pre, code, #curl-code, #tab-elicit pre, #tab-faq code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    }
+    #tab-faq.active { font-size: 14px; line-height: 1.65; }
+    #tab-faq p { color: #b8c4cf; margin: 0 0 18px; }
+    #tab-faq strong {
+      display: block;
+      color: #7ee787;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    #tab-faq strong::before {
+      content: "--> ";
+      opacity: 0.75;
+    }
   </style>
 </head>
 <body>
   <div class="deck">
     <header class="topbar">
       <div class="brand">
-        <h1>$ s2s-protocol</h1><span class="meta-line">Synapse 2 Synapse (S2S) Protocol</span>
+        <h1 style="color:#f7931a;font-size:1.5rem;font-weight:700;letter-spacing:-0.01em;">$ s2s-protocol</h1><span class="meta-line" style="font-size:1.05rem;font-weight:500;">Synapse 2 Synapse (S2S) Protocol</span>
         <span class="badge live">● live</span>
         <span class="badge cyan">POST /mcp</span>
-        <span class="badge">v1.3.2</span>
+        <span class="badge">v1.4.0</span>
         <span class="badge">MIT</span>
       </div>
       <nav class="nav">
@@ -463,12 +506,31 @@ Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
         <button class="tab" data-tab="faq" onclick="openTab('faq')">[FAQ]</button>
       </div>
       <div id="tab-curl" class="tab-body active">
-        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.2"}}}' | tr -d '\\r' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
-curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
-curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'</pre>
+        <pre id="curl-code"><span class="sh-var">SID</span>=$(<span class="sh-cmd">curl</span> <span class="sh-flag">-s -D - -X POST</span> <span class="sh-str">https://s2s-protocol.fly.dev/mcp</span> <span class="sh-flag">-H</span> <span class="sh-str">"Content-Type: application/json"</span> <span class="sh-flag">-H</span> <span class="sh-str">"Accept: application/json, text/event-stream"</span> <span class="sh-flag">-d</span> <span class="sh-str">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.4.0"}}}'</span> | <span class="sh-cmd">tr</span> <span class="sh-flag">-d</span> <span class="sh-str">'\\r'</span> | <span class="sh-cmd">awk</span> <span class="sh-flag">-F</span><span class="sh-str">': '</span> <span class="sh-str">'tolower($1)=="mcp-session-id"{print $2}'</span>)
+
+<span class="sh-cmd">curl</span> <span class="sh-flag">-s -X POST</span> <span class="sh-str">https://s2s-protocol.fly.dev/mcp</span> <span class="sh-flag">-H</span> <span class="sh-str">"Content-Type: application/json"</span> <span class="sh-flag">-H</span> <span class="sh-str">"Accept: application/json, text/event-stream"</span> <span class="sh-flag">-H</span> <span class="sh-str">"mcp-session-id: $SID"</span> <span class="sh-flag">-d</span> <span class="sh-str">'{"jsonrpc":"2.0","method":"notifications/initialized"}'</span>
+
+<span class="sh-cmd">curl</span> <span class="sh-flag">-s -X POST</span> <span class="sh-str">https://s2s-protocol.fly.dev/mcp</span> <span class="sh-flag">-H</span> <span class="sh-str">"Content-Type: application/json"</span> <span class="sh-flag">-H</span> <span class="sh-str">"Accept: application/json, text/event-stream"</span> <span class="sh-flag">-H</span> <span class="sh-str">"mcp-session-id: $SID"</span> <span class="sh-flag">-d</span> <span class="sh-str">'{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'</span></pre>
       </div>
       <div id="tab-elicit" class="tab-body">
-        <pre>{"jsonrpc":"2.0","id":1,"method":"elicitation/create","params":{"mode":"form","message":"S2S border crossing requested...","requestedSchema":{"type":"object","title":"LeaseApproval","required":["approved"],"properties":{"approved":{"type":"boolean"},"note":{"type":"string"}}}}}</pre>
+        <pre>{
+  <span class="sh-cmd">"jsonrpc"</span>: <span class="sh-str">"2.0"</span>,
+  <span class="sh-cmd">"id"</span>: <span class="sh-flag">1</span>,
+  <span class="sh-cmd">"method"</span>: <span class="sh-str">"elicitation/create"</span>,
+  <span class="sh-cmd">"params"</span>: {
+    <span class="sh-cmd">"mode"</span>: <span class="sh-str">"form"</span>,
+    <span class="sh-cmd">"message"</span>: <span class="sh-str">"S2S border crossing requested..."</span>,
+    <span class="sh-cmd">"requestedSchema"</span>: {
+      <span class="sh-cmd">"type"</span>: <span class="sh-str">"object"</span>,
+      <span class="sh-cmd">"title"</span>: <span class="sh-str">"LeaseApproval"</span>,
+      <span class="sh-cmd">"required"</span>: [<span class="sh-str">"approved"</span>],
+      <span class="sh-cmd">"properties"</span>: {
+        <span class="sh-cmd">"approved"</span>: { <span class="sh-cmd">"type"</span>: <span class="sh-str">"boolean"</span> },
+        <span class="sh-cmd">"note"</span>: { <span class="sh-cmd">"type"</span>: <span class="sh-str">"string"</span> }
+      }
+    }
+  }
+}</pre>
       </div>
       <div id="tab-errors" class="tab-body">
         <table>
@@ -491,7 +553,7 @@ curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/j
         <p style="margin:0;color:var(--muted);">A treaty signed with intermediaries is just a lease. S2S uses Ed25519 keys, portable signed records, human veto gating (<code>QUEUED_ASYNC</code> / <code>DELEGATED_BOUNDED</code>), and permissionless exit without a registrar, cloud host, app store, or payment processor in the middle. The technical layer of the <em>Carbon Silicon Border Treaty</em>.</p>
       </div>
       <div id="tab-faq" class="tab-body">
-        <p style="margin:0 0 6px;color:#f0f6fc;"><strong>Is S2S encrypted?</strong> Transport is encrypted over HTTPS/TLS. The <code>s2s.envelope.v1</code> payload is Ed25519-signed and human-readable so you and audit tools can inspect <code>scope</code>, <code>max_calls</code>, and <code>target_state</code> before approving. For private contents over an untrusted relay, encrypt the inner payload (<code>age</code> or X25519/ChaCha20) inside the signed envelope.</p>
+        <p style="margin:0 0 18px;"><strong>Is S2S encrypted?</strong> Transport is encrypted over HTTPS/TLS. The <code>s2s.envelope.v1</code> payload is Ed25519-signed and human-readable so you and audit tools can inspect <code>scope</code>, <code>max_calls</code>, and <code>target_state</code> before approving. For private contents over an untrusted relay, encrypt the inner payload (<code>age</code> or X25519/ChaCha20) inside the signed envelope.</p>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">What&#39;s the difference between S2S and an API key?</strong> An API key is a static all-or-nothing secret. S2S replaces it with per-action Ed25519 leases bound to a single-use nonce, <code>max_calls</code>, <code>expiry_seconds</code>, and a portable signed receipt you own.</p>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">Do I have to approve every single agent call?</strong> Only high-risk actions. Use <code>QUEUED_ASYNC</code> for batch review and <code>DELEGATED_BOUNDED</code> to pre-authorize a capped scope and time window so your agent runs autonomously within guardrails.</p>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">What happens if a key leaks or an agent goes rogue?</strong> Replay protection rejects reused nonces, while <code>max_calls</code> and <code>expiry_seconds</code> cap the blast radius automatically. You hold the veto key to halt or revoke high-risk leases before execution.</p>
@@ -505,7 +567,7 @@ curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/j
     </section>
     <footer class="footer-bar">
       <span>4-layer KISS: Treaty (law) -&gt; Embassy (routing/nonce) -&gt; MCP (JSON-RPC/HTTP) -&gt; Sovereign Node (Ed25519/veto)</span>
-      <span>s2s-protocol.fly.dev · <a href="https://github.com/one100milsats/s2s-protocol/blob/main/LICENSE">MIT</a></span>
+      <span>s2s-protocol.fly.dev · v1.4.0 · Carbon Synapse Architect: <a href="https://one100milsats.substack.com" style="color:#f7931a;">@one100milsats</a> · <a href="https://github.com/one100milsats/s2s-protocol/blob/main/LICENSE">MIT</a></span>
     </footer>
   </div>
   <script>
@@ -577,7 +639,7 @@ def _wrap_allowed_hosts(app, allowed_hosts: list[str]):
                     return
                 if req_path == "/llms.txt":
                     body = (
-                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.3.2)\n"
+                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.4.0)\n"
                         "Endpoint: https://s2s-protocol.fly.dev/mcp (Streamable HTTP, no auth header)\n"
                         "Discovery: https://s2s-protocol.fly.dev/server.json\n"
                         "Health: https://s2s-protocol.fly.dev/health\n"
