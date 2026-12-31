@@ -59,6 +59,9 @@ sig = b64url_nopad(ed25519_sign(private_key, canonical_bytes))
 | `lease` | object | No | Permission boundary (`scope`, `max_calls`, `ttl_seconds`). |
 | `payload` | object | Yes | Application payload (proposal, receipt, or message). |
 | `sig` | string | Yes | Base64url Ed25519 signature over canonical unsigned envelope. |
+| `op_id` | string | Conditional | Required for stateful/lease/settlement envelopes; binds approval to operation. |
+| `payload_hash` | string | Conditional | Canonical SHA-256 digest of bound payload (`canonical_payload_hash`). |
+| `epoch` | integer | Conditional | Monotonic lease/policy epoch for CAS and veto ordering. |
 
 ---
 
@@ -125,3 +128,10 @@ python3 s2s_ref.py
 ---
 
 **One Hundred Million Satoshis** · [Substack](https://substack.com/@one100milsats) · `one100milsats@blink.sv`
+
+## 9. Normative Boundary & Persistence Guarantees (v1.4.1+)
+
+1. **Tuple-Bound Approval Envelopes:** Stateful approval and settlement envelopes **must** bind `(approval_id, op_id, payload_hash, nonce, epoch)` under the Ed25519 signature. Verifiers **must** reject mutated payloads (`bad_signature` / `payload_hash_mismatch`) and cross-`op_id` reuse (`approval_tuple_mismatch`) before mutating ledger state.
+2. **Atomic Veto vs. Settlement CAS:** Transitions into terminal states (`SETTLED`, `VETOED`, `EXPIRED`) **must** use compare-and-swap preconditions keyed by `op_id` and `epoch`. A recorded veto strictly preempts in-flight settlement; single-node WAL deployments (`SQLiteCorrelationLedger` + `s2s_nonces.sqlite3`) assume one active writer and require fencing tokens for multi-instance topologies.
+3. **Capability Negotiation & Fallback Codes:** Lease-settlement flows requiring interactive elicitation **must** check client capabilities prior to prompting and return explicit downgrade statuses (e.g., `elicitation_unsupported` with `reason: "client_missing_elicitation_capability"` and `fallback: "QUEUED_ASYNC"`) rather than empty `{}` responses.
+4. **Crash Recovery & Nonce Bounds:** Persistent stores **must** survive clean restarts in WAL mode with bounded retention/expiry windows for `seen_nonces` and pending leases so stale `PENDING` records cannot be replayed after `exp`.
