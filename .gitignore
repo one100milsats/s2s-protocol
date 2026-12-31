@@ -225,3 +225,4 @@ __marimo__/
 s2s_mcp-old.txt
 s2s_mcp.py.bak
 s2s_mcp.py.local_backup
+.DS_Store
