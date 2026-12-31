@@ -520,7 +520,7 @@ LANDING_HTML = """<!doctype html>
           <span class="meta-line">Streamable HTTP · no auth header</span>
         </div>
         <div class="url-row">
-          <input id="mcp-url" class="url" readonly value="https://s2s-protocol.fly.dev/mcp" />
+          <input id="mcp-url" class="url" readonly aria-label="MCP Server Endpoint URL" value="https://s2s-protocol.fly.dev/mcp" />
           <button class="primary" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Copy MCP URL</button>
         </div>
         <div class="btn-row">
@@ -696,11 +696,11 @@ def _wrap_allowed_hosts(app, allowed_hosts: list[str]):
                     return
                 if req_path == "/llms.txt":
                     body = (
-                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.5.0)\n"
-                        "Endpoint: https://s2s-protocol.fly.dev/mcp (Streamable HTTP, no auth header)\n"
-                        "Discovery: https://s2s-protocol.fly.dev/server.json\n"
-                        "Health: https://s2s-protocol.fly.dev/health\n"
-                        "Repo: https://github.com/one100milsats/s2s-protocol\n"
+                        "# Synapse 2 Synapse (S2S) Protocol — MCP Server (v1.5.0)\n\n"
+                        "- [MCP Endpoint](https://s2s-protocol.fly.dev/mcp) (Streamable HTTP, no auth header)\n"
+                        "- [Server Discovery](https://s2s-protocol.fly.dev/server.json)\n"
+                        "- [Health Check](https://s2s-protocol.fly.dev/health)\n"
+                        "- [GitHub Repository](https://github.com/one100milsats/s2s-protocol)\n"
                         "License: MIT\n"
                         "Contact: one100milsats+s2s@gmail.com\n\n"
                         "## Protocol Thesis\n"
