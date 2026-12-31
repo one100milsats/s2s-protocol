@@ -46,11 +46,25 @@ mcp = MCPServer(
 )
 
 class _NonceStore:
-    def __init__(self, db_path: str = ""):
+    def __init__(
+        self,
+        db_path: str = "",
+        ttl_seconds: float | None = None,
+        prune_interval_seconds: float | None = None,
+    ):
         self.db_path = db_path.strip()
+        env_ttl = os.getenv("S2S_NONCE_TTL_SECONDS", "86400").strip()
+        env_interval = os.getenv("S2S_NONCE_PRUNE_INTERVAL", "300").strip()
+        self.ttl_seconds = float(ttl_seconds if ttl_seconds is not None else env_ttl)
+        self.prune_interval_seconds = float(
+            prune_interval_seconds if prune_interval_seconds is not None else env_interval
+        )
+
         self._lock = threading.Lock()
-        self._mem: set[str] = set()
+        self._mem: dict[str, float] = {}
         self._conn: sqlite3.Connection | None = None
+        self._last_prune: float = 0.0
+
         if self.db_path:
             path = Path(self.db_path)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -65,34 +79,65 @@ class _NonceStore:
                 )
                 """
             )
+            self._conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_seen_nonces_seen_at ON seen_nonces(seen_at)"
+            )
             self._conn.commit()
+            self.prune(force=True)
+
+    def prune(self, max_age_seconds: float | None = None, force: bool = False) -> int:
+        ttl = self.ttl_seconds if max_age_seconds is None else max_age_seconds
+        if ttl <= 0:
+            return 0
+        now = time.time()
+        with self._lock:
+            if not force and (now - self._last_prune) < self.prune_interval_seconds:
+                return 0
+            self._last_prune = now
+            cutoff = now - ttl
+
+            if self._conn is None:
+                before = len(self._mem)
+                self._mem = {k: ts for k, ts in self._mem.items() if ts >= cutoff}
+                return before - len(self._mem)
+
+            cur = self._conn.execute(
+                "DELETE FROM seen_nonces WHERE seen_at < ?", (cutoff,)
+            )
+            self._conn.commit()
+            return cur.rowcount or 0
 
     def __contains__(self, nonce: object) -> bool:
         if not isinstance(nonce, str):
             return False
+        now = time.time()
+        cutoff = now - self.ttl_seconds if self.ttl_seconds > 0 else float("-inf")
         with self._lock:
             if self._conn is None:
-                return nonce in self._mem
+                ts = self._mem.get(nonce)
+                return ts is not None and ts >= cutoff
             row = self._conn.execute(
-                "SELECT 1 FROM seen_nonces WHERE nonce = ? LIMIT 1", (nonce,)
+                "SELECT 1 FROM seen_nonces WHERE nonce = ? AND seen_at >= ? LIMIT 1",
+                (nonce, cutoff),
             ).fetchone()
             return row is not None
 
     def add(self, nonce: str) -> None:
+        now = time.time()
+        self.prune(force=False)
         with self._lock:
             if self._conn is None:
-                self._mem.add(nonce)
+                self._mem[nonce] = now
                 return
             self._conn.execute(
                 "INSERT OR IGNORE INTO seen_nonces (nonce, seen_at) VALUES (?, ?)",
-                (nonce, time.time()),
+                (nonce, now),
             )
             self._conn.commit()
 
     @property
     def backend(self) -> str:
         return "sqlite" if self._conn is not None else "memory"
-
 _seen_nonces = _NonceStore(os.getenv("S2S_NONCE_DB", ""))
 _local_node = None
 
