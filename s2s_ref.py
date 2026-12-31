@@ -99,6 +99,28 @@ def verify_envelope(envelope: dict[str, Any], seen_nonces: set[str], now: float 
     if state not in VALID_STATES:
         return False, "invalid_state"
 
+    if state in {"DELEGATED_BOUNDED", "SETTLED", "VETOED"}:
+        op_id = envelope.get("op_id")
+        if not isinstance(op_id, str) or not op_id:
+            return False, "missing_op_id"
+        payload_hash = envelope.get("payload_hash")
+        if not isinstance(payload_hash, str) or not payload_hash:
+            return False, "missing_payload_hash"
+        epoch = envelope.get("epoch")
+        if not isinstance(epoch, int) or isinstance(epoch, bool) or epoch < 0:
+            return False, "invalid_epoch"
+    else:
+        for field, err in (
+            ("op_id", "invalid_op_id"),
+            ("payload_hash", "invalid_payload_hash"),
+        ):
+            if field in envelope and (not isinstance(envelope[field], str) or not envelope[field]):
+                return False, err
+        if "epoch" in envelope:
+            ep = envelope["epoch"]
+            if not isinstance(ep, int) or isinstance(ep, bool) or ep < 0:
+                return False, "invalid_epoch"
+
     nonce = envelope.get("nonce")
     if not isinstance(nonce, str) or not nonce:
         return False, "missing_nonce"
