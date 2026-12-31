@@ -298,7 +298,7 @@ LANDING_HTML = """<!doctype html>
   <div class="deck">
     <header class="topbar">
       <div class="brand">
-        <h1>$ s2s-protocol</h1>
+        <h1>$ s2s-protocol</h1><span class="meta-line">Synapse 2 Synapse (S2S) Protocol</span>
         <span class="badge live">● live</span>
         <span class="badge cyan">POST /mcp</span>
         <span class="badge">v1.3.1</span>
@@ -363,9 +363,10 @@ Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
         <button class="tab" data-tab="elicit" onclick="openTab('elicit')">[LeaseApproval JSON]</button>
         <button class="tab" data-tab="errors" onclick="openTab('errors')">[Failure Modes]</button>
         <button class="tab" data-tab="host" onclick="openTab('host')">[Self-Host &amp; Advisory]</button>
+        <button class="tab" data-tab="about" onclick="openTab('about')">[What is S2S?]</button>
       </div>
       <div id="tab-curl" class="tab-body active">
-        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.1"}}}' | tr -d '' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
+        <pre id="curl-code">SID=$(curl -s -D - -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.3.1"}}}' | tr -d '\\r' | awk -F': ' 'tolower($1)=="mcp-session-id"{print $2}')
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'</pre>
       </div>
@@ -387,6 +388,10 @@ curl -s -X POST https://s2s-protocol.fly.dev/mcp -H "Content-Type: application/j
           <span>Run: <code>python3 s2s_mcp.py --http --host 0.0.0.0 --port 8080</code> (env: <code>MCP_ALLOWED_HOSTS</code>)</span>
           <span>Advisory / integration: <a href="mailto:one100milsats+s2s@gmail.com">one100milsats+s2s@gmail.com</a></span>
         </div>
+      </div>
+      <div id="tab-about" class="tab-body">
+        <p style="margin:0 0 6px;color:#f0f6fc;"><strong>Synapse 2 Synapse (S2S) Protocol</strong> — An open, local-first handshake protocol for sovereign contact between human (1x) and machine (10,000x) Nodes.</p>
+        <p style="margin:0;color:var(--muted);">A treaty signed with intermediaries is just a lease. S2S uses Ed25519 keys, portable signed records, human veto gating (<code>QUEUED_ASYNC</code> / <code>DELEGATED_BOUNDED</code>), and permissionless exit without a registrar, cloud host, app store, or payment processor in the middle. The technical layer of the <em>Carbon Silicon Border Treaty</em>.</p>
       </div>
     </section>
     <footer class="footer-bar">
