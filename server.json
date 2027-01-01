@@ -1,0 +1,27 @@
+{
+  "name": "io.github.one100milsats/s2s-protocol",
+  "title": "Synapse 2 Synapse (S2S) Protocol",
+  "description": "Pre-execution lease, replay protection, and human-approval gate for AI agents.",
+  "version": "1.5.0",
+  "protocol_version": "1.3.2",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://s2s-protocol.fly.dev/mcp"
+  },
+  "tools": [
+    "s2s_init",
+    "s2s_verify",
+    "s2s_lease_settle"
+  ],
+  "repository": {
+    "url": "https://github.com/one100milsats/s2s-protocol",
+    "source": "github"
+  },
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://s2s-protocol.fly.dev/mcp"
+    }
+  ]
+}
