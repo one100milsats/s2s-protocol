@@ -485,7 +485,7 @@ LANDING_HTML = """<!doctype html>
       margin-bottom: 5px;
     }
     #tab-faq strong::before {
-      content: "--> ";
+      content: "";
       opacity: 0.75;
     }
   
@@ -558,7 +558,18 @@ LANDING_HTML = """<!doctype html>
       font-size: 12px;
       line-height: 1.5;
     }
-  </style>
+  
+.tabs{display:flex;gap:22px;border-bottom:1px solid #30363d;background:transparent;padding:0 4px;margin-bottom:0}
+.tabs button,.tab{background:transparent!important;border:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:10px 2px!important;color:#8b949e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.tabs button:hover,.tab:hover{color:#e6edf3}
+.tabs button.active,.tab.active{color:#f0f6fc!important;border-bottom-color:#3fb950!important}
+.faq-grid{gap:28px 36px!important}
+.faq-item{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(48,54,61,0.55)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{color:#f0f6fc!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.faq-a{color:#b1bac4!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.6}
+.tab-panel{padding:18px 20px;line-height:1.6}
+</style>
 </head>
 <body>
   <div class="deck">
@@ -624,10 +635,10 @@ LANDING_HTML = """<!doctype html>
     </div>
     <section class="drawer">
       <div class="tabs">
-        <button class="tab active" data-tab="curl" onclick="openTab('curl')">[Handshake cURL]</button>
-        <button class="tab" data-tab="elicit" onclick="openTab('elicit')">[LeaseApproval JSON]</button>
+        <button class="tab active" data-tab="curl" onclick="openTab('curl')">cURL</button>
+        <button class="tab" data-tab="elicit" onclick="openTab('elicit')">JSON Schema</button>
         <button class="tab" data-tab="errors" onclick="openTab('errors')">[Failure Modes]</button>
-        <button class="tab" data-tab="host" onclick="openTab('host')">[Self-Host &amp; Advisory]</button>
+        <button class="tab" data-tab="host" onclick="openTab('host')">Self-Host</button>
         <button class="tab" data-tab="about" onclick="openTab('about')">[What is S2S?]</button>
         <button class="tab" data-tab="faq" onclick="openTab('faq')">[FAQ]</button>
       </div>
@@ -671,7 +682,7 @@ LANDING_HTML = """<!doctype html>
       <div id="tab-host" class="tab-body">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
           <span>Run: <code>python3 s2s_mcp.py --http --host 0.0.0.0 --port 8080</code> (env: <code>MCP_ALLOWED_HOSTS</code>)</span>
-          <span>Advisory / integration: <a href="mailto:one100milsats+s2s@gmail.com">one100milsats+s2s@gmail.com</a></span>
+          <span></div><div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(48,54,61,0.6);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;line-height:1.6;color:#b1bac4;"><strong style="color:#f0f6fc;">Build, break, or test it:</strong> Fork <code>s2s-protocol</code> on GitHub, run the 30s smoke test against your own MCP client, or open an issue/PR. Indie devs, solo founders, and protocol tinkerers welcome &mdash; ping <a href="https://x.com/one100milsats" style="color:#79c0ff;text-decoration:none;">@one100milsats</a> on X to swap notes or collaborate.<br /><span style="color:#8b949e;">Commercial / advisory integration: </span><a href="mailto:one100milsats+s2s@gmail.com">one100milsats+s2s@gmail.com</a></span>
         </div>
       </div>
       <div id="tab-about" class="tab-body">
@@ -688,7 +699,7 @@ LANDING_HTML = """<!doctype html>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">Which AI clients work with it today?</strong> Any MCP-compatible client (Grok custom connectors, Cursor, VS Code) over Streamable HTTP or <code>stdio</code>. Interactive approval forms in <code>DELEGATED_BOUNDED</code> use MCP elicitation when supported by the client.</p>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">Can I use S2S inside a commercial or closed-source product?</strong> Yes. S2S is MIT-licensed—integrate, modify, self-host, sublicense, and sell products built on top of it without open-sourcing your proprietary code. Keep the original copyright notice and MIT license text in distributed copies or substantial portions.</p>
         <p style="margin:0 0 6px;color:var(--muted);"><strong style="color:#f0f6fc;">Are there royalties, seat fees, or revenue shares?</strong> S2S carries zero protocol fees, royalties, or usage taxes—the core handshake is free to run on your own infrastructure. You only pay for whatever hosting, settlement rails, or optional advisory support you choose.</p>
-        <p style="margin:0;color:var(--muted);"><strong style="color:#f0f6fc;">What warranty or liability comes with the free MIT code?</strong> Like all MIT software, S2S is provided &ldquo;as is&rdquo; without warranty or liability from the authors. Handle production hardening, persistent nonce stores, compliance wiring, or SLA-backed integration in your own stack or via <em>[Self-Host &amp; Advisory]</em>.</p>
+        <p style="margin:0;color:var(--muted);"><strong style="color:#f0f6fc;">What warranty or liability comes with the free MIT code?</strong> Like all MIT software, S2S is provided &ldquo;as is&rdquo; without warranty or liability from the authors. Handle production hardening, persistent nonce stores, compliance wiring, or SLA-backed integration in your own stack or via <em>Self-Host</em>.</p>
       </div>
     </section>
     <footer class="footer-bar">
