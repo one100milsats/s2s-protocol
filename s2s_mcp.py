@@ -520,7 +520,7 @@ LANDING_HTML = """<!doctype html>
           <span class="meta-line">Streamable HTTP · no auth header</span>
         </div>
         <input id="mcp-url" class="url" style="width:100%; height:auto; padding:10px 12px; line-height:1.25; box-sizing:border-box; margin-bottom:10px;" readonly aria-label="MCP Server Endpoint URL" value="https://s2s-protocol.fly.dev/mcp" />
-        <button class="primary" style="width:auto; display:inline-flex; align-items:center;" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Connect &middot; Copy MCP URL</button>
+        <button class="primary" style="width:fit-content !important; max-width:fit-content !important; display:inline-flex !important; align-items:center; align-self:flex-start;" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Connect &middot; Copy MCP URL</button>
         <div class="meta-line" style="margin:10px 0 8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <span>Also:</span>
           <a href="#" style="color:#79c0ff; text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="copyText('Name: s2s-protocol\nURL: https://s2s-protocol.fly.dev/mcp\nHeaders: (blank)', 'Copied Grok connector config'); return false;">Grok</a>
@@ -549,7 +549,7 @@ LANDING_HTML = """<!doctype html>
         <div class="caveat">
           ! runtime: Ed25519 leases &amp; human gates; nonce store uses SQLite when S2S_NONCE_DB is set (in-memory fallback if unset); elicitation needs client support.
         </div>
-        <button class="green" style="width:auto; display:inline-flex; align-items:center;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Copied 30s smoke-test prompt')">Copy 30s smoke-test prompt</button>
+        <button class="green" style="width:fit-content !important; max-width:fit-content !important; display:inline-flex !important; align-items:center; align-self:flex-start;" onclick="copyText('Run s2s_init(role=\"agent\"), s2s_lease_settle(peer_id=\"grok-smoke\", target_state=\"QUEUED_ASYNC\", scope=\"embassy:test\", max_calls=1, expiry_seconds=300), s2s_verify twice (confirm replay_detected), then s2s_lease_settle(target_state=\"DELEGATED_BOUNDED\").', 'Copied 30s smoke-test prompt')">Copy 30s smoke-test prompt</button>
       </section>
     </div>
     <section class="drawer">
