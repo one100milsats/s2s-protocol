@@ -519,20 +519,19 @@ LANDING_HTML = """<!doctype html>
           <span>01 // Connect (Grok first)</span>
           <span class="meta-line">Streamable HTTP · no auth header</span>
         </div>
-        <div class="url-row">
-          <input id="mcp-url" class="url" readonly aria-label="MCP Server Endpoint URL" value="https://s2s-protocol.fly.dev/mcp" />
-          <button class="primary" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Copy MCP URL</button>
-        </div>
-        <div class="btn-row">
-          <button onclick="copyText('Name: s2s-protocol
-URL: https://s2s-protocol.fly.dev/mcp
-Headers: (blank)', 'Copied Grok connector config')">Copy Grok Connector</button>
-          <button onclick="copyText('curl -fsS https://s2s-protocol.fly.dev/health', 'Copied /health curl command')">Copy /health Check</button>
-        </div>
-        <div class="btn-row-3">
-          <button onclick="copyText('cursor://anysphere.cursor-deeplink/mcp/install?name=s2s-protocol&url=https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp', 'Copied Cursor deeplink')">Cursor URI</button>
-          <button onclick="copyText('vscode:mcp/install?%7B%22name%22%3A%22s2s-protocol%22%2C%22url%22%3A%22https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp%22%7D', 'Copied VS Code URI')">VS Code URI</button>
-          <button onclick="copyTab('curl')">Handshake cURL</button>
+        <input id="mcp-url" class="url" style="width:100%; box-sizing:border-box; margin-bottom:10px;" readonly aria-label="MCP Server Endpoint URL" value="https://s2s-protocol.fly.dev/mcp" />
+        <button class="primary" style="width:100%;" onclick="copyText('https://s2s-protocol.fly.dev/mcp', 'Copied MCP URL')">Connect &middot; Copy MCP URL</button>
+        <div class="meta-line" style="margin:10px 0 8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span>Also:</span>
+          <a href="#" style="color:inherit; text-decoration:underline;" onclick="copyText('Name: s2s-protocol\nURL: https://s2s-protocol.fly.dev/mcp\nHeaders: (blank)', 'Copied Grok connector config'); return false;">Grok</a>
+          <span>&middot;</span>
+          <a href="#" style="color:inherit; text-decoration:underline;" onclick="copyText('cursor://anysphere.cursor-deeplink/mcp/install?name=s2s-protocol&url=https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp', 'Copied Cursor deeplink'); return false;">Cursor</a>
+          <span>&middot;</span>
+          <a href="#" style="color:inherit; text-decoration:underline;" onclick="copyText('vscode:mcp/install?%7B%22name%22%3A%22s2s-protocol%22%2C%22url%22%3A%22https%3A%2F%2Fs2s-protocol.fly.dev%2Fmcp%22%7D', 'Copied VS Code URI'); return false;">VS Code</a>
+          <span>&middot;</span>
+          <a href="#" style="color:inherit; text-decoration:underline;" onclick="copyTab('curl'); return false;">cURL</a>
+          <span>&middot;</span>
+          <a href="#" style="color:inherit; text-decoration:underline;" onclick="copyText('curl -fsS https://s2s-protocol.fly.dev/health', 'Copied /health curl command'); return false;">/health</a>
         </div>
         <div class="meta-line">Grok: Connect Apps -&gt; Add MCP Server -&gt; paste URL, leave headers blank.</div>
       </section>
