@@ -488,6 +488,76 @@ LANDING_HTML = """<!doctype html>
       content: "--> ";
       opacity: 0.75;
     }
+  
+    /* --- Glama-inspired typography & spacing polish --- */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .url, .flow, .k, .g, .w, .pane-title, .meta-line code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .thesis {
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 12px 16px;
+    }
+    .pane {
+      padding: 18px 20px;
+      border-radius: 8px;
+      border-width: 1px;
+    }
+    .pane-title {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .url {
+      font-size: 13px;
+      padding: 10px 12px !important;
+      border-radius: 6px;
+    }
+    .flow {
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 12px 14px;
+      border-radius: 6px;
+    }
+    .caveat {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+    button.primary, button.green {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      letter-spacing: 0.01em;
+      transition: filter 0.15s ease, transform 0.08s ease;
+    }
+    button.primary:hover, button.green:hover {
+      filter: brightness(1.12);
+    }
+    button.primary:active, button.green:active {
+      transform: translateY(1px);
+    }
+    pre {
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding: 14px 16px;
+      border-radius: 6px;
+    }
+    .meta-line {
+      font-size: 12px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
