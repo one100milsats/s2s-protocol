@@ -569,6 +569,10 @@ LANDING_HTML = """<!doctype html>
 .faq-q{color:#f0f6fc!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13.5px;font-weight:600;margin-bottom:6px}
 .faq-a{color:#b1bac4!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.6}
 .tab-panel{padding:18px 20px;line-height:1.6}
+
+#mcp-url,.url{height:40px!important;min-height:0!important;flex:0 0 auto!important;padding:8px 12px!important;}
+.tabs{padding:0 20px!important;}
+.flow{font-size:12px!important;}
 </style>
 </head>
 <body>
@@ -637,10 +641,10 @@ LANDING_HTML = """<!doctype html>
       <div class="tabs">
         <button class="tab active" data-tab="curl" onclick="openTab('curl')">cURL</button>
         <button class="tab" data-tab="elicit" onclick="openTab('elicit')">JSON Schema</button>
-        <button class="tab" data-tab="errors" onclick="openTab('errors')">[Failure Modes]</button>
+        <button class="tab" data-tab="errors" onclick="openTab('errors')">Failure Modes</button>
         <button class="tab" data-tab="host" onclick="openTab('host')">Self-Host</button>
-        <button class="tab" data-tab="about" onclick="openTab('about')">[What is S2S?]</button>
-        <button class="tab" data-tab="faq" onclick="openTab('faq')">[FAQ]</button>
+        <button class="tab" data-tab="about" onclick="openTab('about')">What is S2S?</button>
+        <button class="tab" data-tab="faq" onclick="openTab('faq')">FAQ</button>
       </div>
       <div id="tab-curl" class="tab-body active">
         <pre id="curl-code"><span class="sh-var">SID</span>=$(<span class="sh-cmd">curl</span> <span class="sh-flag">-s -D - -X POST</span> <span class="sh-str">https://s2s-protocol.fly.dev/mcp</span> <span class="sh-flag">-H</span> <span class="sh-str">"Content-Type: application/json"</span> <span class="sh-flag">-H</span> <span class="sh-str">"Accept: application/json, text/event-stream"</span> <span class="sh-flag">-d</span> <span class="sh-str">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"embassy-check","version":"1.5.0"}}}'</span> | <span class="sh-cmd">tr</span> <span class="sh-flag">-d</span> <span class="sh-str">'\\r'</span> | <span class="sh-cmd">awk</span> <span class="sh-flag">-F</span><span class="sh-str">': '</span> <span class="sh-str">'tolower($1)=="mcp-session-id"{print $2}'</span>)
